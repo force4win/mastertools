@@ -71,6 +71,18 @@ export function findUserByEmail(email) {
   return getDb().prepare('SELECT * FROM users WHERE email = ?').get(String(email).toLowerCase().trim());
 }
 
+export function findUserById(id) {
+  return getDb().prepare('SELECT * FROM users WHERE id = ?').get(String(id));
+}
+
+export function listUsers() {
+  return getDb().prepare(`
+    SELECT id, email, display_name, is_admin, created_at, updated_at
+    FROM users
+    ORDER BY is_admin DESC, email COLLATE NOCASE
+  `).all();
+}
+
 export function createUser({ email, password, displayName, isAdmin = false }) {
   const db = getDb();
   const id = crypto.randomUUID();
@@ -97,6 +109,19 @@ export function changeUserPassword(userId, currentPassword, newPassword) {
   if (!verifyPassword(currentPassword, row.password_hash)) {
     return { ok: false, error: 'La contraseña actual es incorrecta' };
   }
+  db.prepare(`
+    UPDATE users
+    SET password_hash = ?, updated_at = datetime('now')
+    WHERE id = ?
+  `).run(hashPassword(newPassword), userId);
+  return { ok: true };
+}
+
+/** Asigna una contraseña a un usuario sin validar la actual (reset admin). */
+export function setUserPassword(userId, newPassword) {
+  const db = getDb();
+  const row = db.prepare('SELECT id FROM users WHERE id = ?').get(String(userId));
+  if (!row) return { ok: false, error: 'Usuario no encontrado' };
   db.prepare(`
     UPDATE users
     SET password_hash = ?, updated_at = datetime('now')

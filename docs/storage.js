@@ -44,6 +44,7 @@
     const res = await fetch(API_BASE + path, {
       credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(5000),
       ...options
     });
     if (res.status === 401) {
@@ -120,13 +121,16 @@
   const ready = (async () => {
     patchLocalStorage();
     try {
-      const me = await fetch('/api/auth/me', { credentials: 'same-origin' });
+      const me = await fetch('/api/auth/me', {
+        credentials: 'same-origin',
+        signal: AbortSignal.timeout(4000)
+      });
       if (me.ok) {
         mode = 'cloud';
         await hydrateFromCloud();
         return mode;
       }
-    } catch { /* offline o sin API */ }
+    } catch { /* offline, API caída o timeout → modo local */ }
     mode = 'local';
     return mode;
   })();

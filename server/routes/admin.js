@@ -3,7 +3,9 @@ import express from 'express';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { z } from 'zod';
 import { backupTo, getDbPath, restoreFrom } from '../db.js';
+import { listUsers, setUserPassword } from '../auth.js';
 import { requireAdmin } from '../middleware/requireAuth.js';
 
 const router = Router();
@@ -96,6 +98,38 @@ router.get('/info', (_req, res) => {
     dbPath: getDbPath(),
     dbSizeBytes: fs.existsSync(getDbPath()) ? fs.statSync(getDbPath()).size : 0
   });
+});
+
+/** GET /api/admin/users — lista de usuarios (admin). */
+router.get('/users', (_req, res) => {
+  const users = listUsers().map((u) => ({
+    id: u.id,
+    email: u.email,
+    displayName: u.display_name || '',
+    isAdmin: u.is_admin === 1,
+    createdAt: u.created_at,
+    updatedAt: u.updated_at
+  }));
+  res.json({ users });
+});
+
+const setPasswordSchema = z.object({
+  password: z.string()
+});
+
+/** POST /api/admin/users/:id/password — asigna contraseña a cualquier usuario (admin). */
+router.post('/users/:id/password', (req, res) => {
+  const parsed = setPasswordSchema.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json({ error: parsed.error.issues[0]?.message || 'Datos inválidos' });
+  }
+
+  const result = setUserPassword(req.params.id, parsed.data.password);
+  if (!result.ok) {
+    return res.status(404).json({ error: result.error || 'No se pudo actualizar la contraseña' });
+  }
+
+  res.json({ ok: true, message: 'Contraseña actualizada' });
 });
 
 export default router;

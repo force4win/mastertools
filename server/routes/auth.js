@@ -26,18 +26,18 @@ const authLimiter = rateLimit({
 const registerSchema = z.object({
   // Acepta email o usuario tipo "root"
   email: z.string().trim().min(3, 'Usuario o email demasiado corto').max(254),
-  password: z.string().min(8, 'La contraseña debe tener al menos 8 caracteres').max(128),
+  password: z.string(),
   displayName: z.string().trim().max(80).optional()
 });
 
 const loginSchema = z.object({
   email: z.string().trim().min(1, 'Usuario o email requerido').max(254),
-  password: z.string().min(1, 'Contraseña requerida').max(128)
+  password: z.string()
 });
 
 const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, 'Contraseña actual requerida').max(128),
-  newPassword: z.string().min(8, 'La contraseña nueva debe tener al menos 8 caracteres').max(128)
+  currentPassword: z.string().min(1, 'Contraseña actual requerida'),
+  newPassword: z.string()
 });
 
 function publicUser(user) {
