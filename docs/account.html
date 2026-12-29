@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PocketTools | Cuenta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container tool-view active">
+        <div class="tool-header">
+            <a href="index.html" class="back-btn" aria-label="Volver">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <h2 class="tool-title" style="flex:1;">Mi cuenta</h2>
+            <button id="theme-toggle" class="secondary-btn" aria-label="Cambiar Tema"
+                style="padding: 8px; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+
+        <div id="tool-content" style="flex: 1; display: flex; flex-direction: column; gap: 16px;">
+
+            <div id="status-card" class="status-indicator"
+                style="margin: 0; padding: 12px 16px; border: 1px solid var(--surface-border); border-radius: 12px;">
+                <i class="fa-solid fa-circle-info"></i>
+                <span id="status-text">Comprobando sesión…</span>
+            </div>
+
+            <!-- Auth forms -->
+            <div id="auth-section">
+                <div class="input-group">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" autocomplete="email" placeholder="tu@email.com">
+                </div>
+                <div class="input-group">
+                    <label for="password">Contraseña</label>
+                    <input id="password" type="password" autocomplete="current-password"
+                        placeholder="Mínimo 8 caracteres">
+                </div>
+                <div class="input-group" id="display-name-group" style="display:none;">
+                    <label for="displayName">Nombre (opcional)</label>
+                    <input id="displayName" type="text" autocomplete="nickname" placeholder="Cómo quieres que te llamemos">
+                </div>
+
+                <div id="error-box" style="display:none; color:#ef4444; font-size:0.9rem; margin-bottom:12px;"></div>
+
+                <button id="btn-login" class="primary-btn" type="button">
+                    <i class="fa-solid fa-right-to-bracket"></i> Entrar
+                </button>
+                <button id="btn-register" class="secondary-btn" type="button"
+                    style="width:100%; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <i class="fa-solid fa-user-plus"></i> Crear cuenta
+                </button>
+                <p id="mode-hint" style="margin-top:14px; color:var(--text-muted); font-size:0.85rem; text-align:center;">
+                    ¿Aún no tienes cuenta? Pulsa <strong>Crear cuenta</strong>.
+                </p>
+            </div>
+
+            <!-- Logged-in panel -->
+            <div id="user-section" style="display:none;">
+                <div class="input-group">
+                    <label>Email</label>
+                    <div id="user-email"
+                        style="padding:12px 16px; background:var(--input-bg); border:1px solid var(--surface-border); border-radius:12px;">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>Nombre</label>
+                    <div id="user-name"
+                        style="padding:12px 16px; background:var(--input-bg); border:1px solid var(--surface-border); border-radius:12px;">
+                    </div>
+                </div>
+
+                <div class="status-indicator" style="margin:8px 0 4px;">
+                    <i class="fa-solid fa-cloud"></i>
+                    <span>Modo nube: al guardar desde las herramientas, los datos se asocian a esta cuenta.</span>
+                </div>
+
+                <button id="btn-upload" class="secondary-btn" type="button"
+                    style="width:100%; margin-top:12px; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Subir datos de este navegador
+                </button>
+                <button id="btn-export" class="secondary-btn" type="button"
+                    style="width:100%; margin-top:10px; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <i class="fa-solid fa-download"></i> Descargar mis datos (JSON)
+                </button>
+
+                <div id="admin-section" style="display:none; margin-top:16px; padding:16px; border:1px dashed var(--surface-border); border-radius:12px;">
+                    <div class="status-indicator" style="margin:0 0 12px;">
+                        <i class="fa-solid fa-user-shield"></i>
+                        <strong style="color:var(--text-color);">Administrador</strong>
+                    </div>
+                    <p style="margin:0 0 12px; color:var(--text-muted); font-size:0.85rem;">
+                        Backup completo de la base de datos SQLite (todos los usuarios).
+                    </p>
+                    <button id="btn-admin-backup" class="secondary-btn" type="button"
+                        style="width:100%; display:flex; align-items:center; justify-content:center; gap:8px;">
+                        <i class="fa-solid fa-database"></i> Descargar backup de la BD
+                    </button>
+                    <div class="input-group" style="margin-top:12px;">
+                        <label for="restore-file">Restaurar backup (.db)</label>
+                        <input id="restore-file" type="file" accept=".db,application/octet-stream,application/x-sqlite3">
+                    </div>
+                    <button id="btn-admin-restore" class="primary-btn" type="button"
+                        style="width:100%; background:#ef4444;">
+                        <i class="fa-solid fa-rotate-left"></i> Restaurar base de datos
+                    </button>
+                    <div id="admin-msg" style="display:none; margin-top:10px; font-size:0.85rem;"></div>
+                </div>
+
+                
+                <div id="change-password-section" style="margin-top:16px; padding:16px; border:1px solid var(--surface-border); border-radius:12px;">
+                    <div class="status-indicator" style="margin:0 0 12px;">
+                        <i class="fa-solid fa-key"></i>
+                        <strong style="color:var(--text-color);">Cambiar contraseña</strong>
+                    </div>
+                    <div class="input-group">
+                        <label for="current-password">Contraseña actual</label>
+                        <input id="current-password" type="password" autocomplete="current-password" placeholder="La que usas ahora">
+                    </div>
+                    <div class="input-group">
+                        <label for="new-password">Contraseña nueva</label>
+                        <input id="new-password" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+                    </div>
+                    <div class="input-group">
+                        <label for="new-password2">Repetir contraseña nueva</label>
+                        <input id="new-password2" type="password" autocomplete="new-password" placeholder="Repite la contraseña nueva">
+                    </div>
+                    <button id="btn-change-password" class="primary-btn" type="button">
+                        <i class="fa-solid fa-check"></i> Guardar contraseña
+                    </button>
+                    <div id="pw-msg" style="display:none; margin-top:10px; font-size:0.85rem;"></div>
+                </div>
+
+<button id="btn-logout" class="secondary-btn" type="button"
+                    style="width:100%; margin-top:12px; display:flex; align-items:center; justify-content:center; gap:8px;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="storage.js"></script>
+    <script>
+        // === Theme (same as tools) ===
+        const TOOL_ID = 'account';
+        const themeBtn = document.getElementById('theme-toggle');
+
+        function loadTheme() {
+            const saved = JSON.parse(localStorage.getItem('pt_tool_themes') || '{}');
+            applyTheme(saved[TOOL_ID] || localStorage.getItem('pt_theme') || 'dark');
+        }
+
+        function toggleTheme() {
+            const list = ['dark', 'light', 'matrix', 'kids', 'cyberpunk', 'nordic', 'forest'];
+            const saved = JSON.parse(localStorage.getItem('pt_tool_themes') || '{}');
+            let current = saved[TOOL_ID] || 'dark';
+            let idx = list.indexOf(current);
+            if (idx === -1) idx = 0;
+            const next = list[(idx + 1) % list.length];
+            saved[TOOL_ID] = next;
+            localStorage.setItem('pt_tool_themes', JSON.stringify(saved));
+            applyTheme(next);
+        }
+
+        function applyTheme(theme) {
+            if (theme === 'dark') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.setAttribute('data-theme', theme);
+            updateThemeIcon(theme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = themeBtn.querySelector('i');
+            icon.className = ''; icon.style.color = '';
+            switch (theme) {
+                case 'light': icon.className = 'fa-solid fa-sun'; icon.style.color = '#f59e0b'; break;
+                case 'matrix': icon.className = 'fa-solid fa-terminal'; icon.style.color = '#00ff41'; break;
+                case 'kids': icon.className = 'fa-solid fa-shapes'; icon.style.color = '#ef4444'; break;
+                case 'cyberpunk': icon.className = 'fa-solid fa-robot'; icon.style.color = '#00ffff'; break;
+                case 'nordic': icon.className = 'fa-regular fa-snowflake'; icon.style.color = '#88c0d0'; break;
+                case 'forest': icon.className = 'fa-solid fa-tree'; icon.style.color = '#95d5b2'; break;
+                default: icon.className = 'fa-solid fa-moon'; break;
+            }
+        }
+
+        themeBtn.addEventListener('click', toggleTheme);
+        loadTheme();
+
+        // === Auth UI ===
+        const $ = (id) => document.getElementById(id);
+        const authSection = $('auth-section');
+        const userSection = $('user-section');
+        const errorBox = $('error-box');
+        const statusText = $('status-text');
+        let registerMode = false;
+
+        function showError(msg) {
+            errorBox.textContent = msg || '';
+            errorBox.style.display = msg ? 'block' : 'none';
+        }
+
+        function setMode(isRegister) {
+            registerMode = isRegister;
+            $('display-name-group').style.display = isRegister ? 'block' : 'none';
+            $('password').autocomplete = isRegister ? 'new-password' : 'current-password';
+            $('btn-login').innerHTML = isRegister
+                ? '<i class="fa-solid fa-user-plus"></i> Crear cuenta'
+                : '<i class="fa-solid fa-right-to-bracket"></i> Entrar';
+            $('btn-register').innerHTML = isRegister
+                ? '<i class="fa-solid fa-arrow-left"></i> Ya tengo cuenta'
+                : '<i class="fa-solid fa-user-plus"></i> Crear cuenta';
+            $('mode-hint').innerHTML = isRegister
+                ? 'Al crear la cuenta aceptas usar esta app de forma responsable.'
+                : '¿Aún no tienes cuenta? Pulsa <strong>Crear cuenta</strong>.';
+            showError('');
+        }
+
+        function renderLoggedOut(msg) {
+            authSection.style.display = 'block';
+            userSection.style.display = 'none';
+            statusText.textContent = msg || 'Sesión local (sin cuenta). Tus datos se guardan solo en este navegador.';
+            setMode(false);
+        }
+
+        function renderLoggedIn(user) {
+            authSection.style.display = 'none';
+            userSection.style.display = 'block';
+            $('user-email').textContent = user.email;
+            $('user-name').textContent = user.displayName || '-';
+            statusText.textContent = 'Sesion iniciada como ' + user.email;
+            const adminSection = $('admin-section');
+            if (adminSection) {
+                adminSection.style.display = user.isAdmin ? 'block' : 'none';
+            }
+        }
+
+        async function api(path, options = {}) {
+            const res = await fetch('/api/auth' + path, {
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                ...options
+            });
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const err = new Error(data.error || 'Error de red');
+                err.status = res.status;
+                throw err;
+            }
+            return data;
+        }
+
+        async function loadMe() {
+            try {
+                const { user } = await api('/me');
+                renderLoggedIn(user);
+            } catch {
+                renderLoggedOut();
+            }
+        }
+
+        async function submitAuth() {
+            showError('');
+            const email = $('email').value.trim();
+            const password = $('password').value;
+            const displayName = $('displayName').value.trim();
+
+            if (!email || !password) {
+                showError('Completa email y contraseña.');
+                return;
+            }
+
+            try {
+                const path = registerMode ? '/register' : '/login';
+                const body = registerMode
+                    ? { email, password, displayName: displayName || undefined }
+                    : { email, password };
+                const { user } = await api(path, {
+                    method: 'POST',
+                    body: JSON.stringify(body)
+                });
+                renderLoggedIn(user);
+            } catch (err) {
+                showError(err.message);
+            }
+        }
+
+        $('btn-login').addEventListener('click', () => {
+            if (registerMode) {
+                submitAuth();
+            } else {
+                submitAuth();
+            }
+        });
+
+        $('btn-register').addEventListener('click', () => {
+            if (registerMode) {
+                setMode(false);
+            } else {
+                setMode(true);
+            }
+        });
+
+        $('btn-logout').addEventListener('click', async () => {
+            try {
+                await api('/logout', { method: 'POST' });
+            } catch { /* still clear UI */ }
+            $('email').value = '';
+            $('password').value = '';
+            $('displayName').value = '';
+            renderLoggedOut('Sesión cerrada.');
+        });
+
+        $('btn-upload')?.addEventListener('click', async () => {
+            const btn = $('btn-upload');
+            btn.disabled = true;
+            try {
+                const result = await PTStore.syncFromLocal();
+                const n = result?.accepted?.length ?? 0;
+                statusText.textContent = `Datos subidos (${n} claves).`;
+            } catch (err) {
+                showError(err.message || 'No se pudieron subir los datos');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        $('btn-export')?.addEventListener('click', async () => {
+            try {
+                const data = await PTStore.exportAll();
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'pockettools-datos.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+            } catch (err) {
+                showError(err.message || 'No se pudieron exportar los datos');
+            }
+        });
+
+        $('password').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') submitAuth();
+        });
+
+        
+        function adminMsg(text, ok) {
+            const el = $('admin-msg');
+            if (!el) return;
+            el.style.display = text ? 'block' : 'none';
+            el.textContent = text || '';
+            el.style.color = ok ? '#22c55e' : '#ef4444';
+        }
+
+        $('btn-admin-backup')?.addEventListener('click', async () => {
+            adminMsg('Generando backup...', true);
+            try {
+                const res = await fetch('/api/admin/backup', { credentials: 'same-origin' });
+                if (!res.ok) {
+                    const err = await res.json().catch(() => ({}));
+                    throw new Error(err.error || 'No se pudo generar el backup');
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const cd = res.headers.get('Content-Disposition') || '';
+                const nameMatch = cd.match(/filename="([^"]+)"/);
+                a.href = url;
+                a.download = nameMatch ? nameMatch[1] : 'pockettools-backup.db';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                adminMsg('Backup descargado.', true);
+            } catch (err) {
+                adminMsg(err.message || 'Error en backup', false);
+            }
+        });
+
+        $('btn-admin-restore')?.addEventListener('click', async () => {
+            const input = $('restore-file');
+            const file = input && input.files && input.files[0];
+            if (!file) {
+                adminMsg('Selecciona un archivo .db primero.', false);
+                return;
+            }
+            if (!confirm('ATENCION: se reemplazara TODA la base de datos. ¿Continuar?')) return;
+
+            adminMsg('Restaurando...', true);
+            try {
+                const buf = await file.arrayBuffer();
+                const res = await fetch('/api/admin/restore', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/octet-stream' },
+                    body: buf
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'No se pudo restaurar');
+                adminMsg('Base restaurada. Copia previa: ' + (data.previousBackup || 'n/a'), true);
+            } catch (err) {
+                adminMsg(err.message || 'Error al restaurar', false);
+            }
+        });
+
+        function pwMsg(text, ok) {
+            const el = $('pw-msg');
+            if (!el) return;
+            el.style.display = text ? 'block' : 'none';
+            el.textContent = text || '';
+            el.style.color = ok ? '#22c55e' : '#ef4444';
+        }
+
+        $('btn-change-password')?.addEventListener('click', async () => {
+            pwMsg('');
+            const currentPassword = $('current-password').value;
+            const newPassword = $('new-password').value;
+            const newPassword2 = $('new-password2').value;
+
+            if (!currentPassword || !newPassword || !newPassword2) {
+                pwMsg('Completa todos los campos.', false);
+                return;
+            }
+            if (newPassword.length < 8) {
+                pwMsg('La contraseña nueva debe tener al menos 8 caracteres.', false);
+                return;
+            }
+            if (newPassword !== newPassword2) {
+                pwMsg('Las contraseñas nuevas no coinciden.', false);
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ currentPassword, newPassword })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.error || 'No se pudo cambiar la contraseña');
+                $('current-password').value = '';
+                $('new-password').value = '';
+                $('new-password2').value = '';
+                pwMsg('Contraseña actualizada correctamente.', true);
+            } catch (err) {
+                pwMsg(err.message || 'Error al cambiar la contraseña', false);
+            }
+        });
+
+        loadMe();
+    </script>
+</body>
+
+</html>

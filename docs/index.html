@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PocketTools | Utilidades</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <!-- Dashboard View -->
+    <div id="dashboard-view" class="app-container fade-in">
+        <div style="position: absolute; top: 16px; right: 16px; z-index: 10; display: flex; gap: 8px; align-items: center;">
+            <a href="account.html" class="secondary-btn" id="account-link" aria-label="Mi cuenta"
+                style="padding: 8px 12px; border-radius: 999px; display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 0.85rem;">
+                <i class="fa-solid fa-user"></i>
+                <span id="auth-label">Entrar</span>
+            </a>
+            <button id="theme-toggle" class="secondary-btn" aria-label="Cambiar Tema"
+                style="padding: 8px; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+        <header>
+            <div style="font-size: 3rem; margin-bottom: 16px;">
+                <i class="fa-solid fa-toolbox"
+                    style="background: linear-gradient(45deg, #3b82f6, #8b5cf6); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;"></i>
+            </div>
+            <h1>PocketTools</h1>
+            <p class="subtitle">Tus herramientas esenciales, siempre a mano.</p>
+        </header>
+
+        <div id="tools-grid" class="tools-grid">
+            <a href="notes.html" class="tool-card">
+                <i class="fa-regular fa-note-sticky tool-icon"></i>
+                <div class="tool-name">Notas Rápidas</div>
+            </a>
+            <a href="counter.html" class="tool-card">
+                <i class="fa-solid fa-stopwatch tool-icon"></i>
+                <div class="tool-name">Contador</div>
+            </a>
+            <a href="password.html" class="tool-card">
+                <i class="fa-solid fa-key tool-icon"></i>
+                <div class="tool-name">Generador Pass</div>
+            </a>
+            <a href="todo.html" class="tool-card">
+                <i class="fa-solid fa-check-double tool-icon"></i>
+                <div class="tool-name">Lista Tareas</div>
+            </a>
+            <a href="converter.html" class="tool-card">
+                <i class="fa-solid fa-arrow-right-arrow-left tool-icon"></i>
+                <div class="tool-name">Conversor</div>
+            </a>
+            <a href="fuel.html" class="tool-card">
+                <i class="fa-solid fa-gas-pump tool-icon"></i>
+                <div class="tool-name">Control Gasolina</div>
+            </a>
+            <a href="juegos.html" class="tool-card">
+                <i class="fa-solid fa-gamepad tool-icon"></i>
+                <div class="tool-name">Juegos</div>
+            </a>
+            <a href="tasks.html" class="tool-card">
+                <i class="fa-solid fa-list-check tool-icon"></i>
+                <div class="tool-name">Tareas & Estadísticas</div>
+            </a>
+            <a href="timer.html" class="tool-card">
+                <i class="fa-solid fa-clock tool-icon"></i>
+                <div class="tool-name">Temporizador</div>
+            </a>
+            <a href="gastos.html" class="tool-card">
+                <i class="fa-solid fa-coins tool-icon"></i>
+                <div class="tool-name">Control de Gastos</div>
+            </a>
+            <a href="shopping.html" class="tool-card">
+                <i class="fa-solid fa-cart-shopping tool-icon"></i>
+                <div class="tool-name">Lista de Compras</div>
+            </a>
+            <a href="tiers.html" class="tool-card">
+                <i class="fa-solid fa-clock-rotate-left tool-icon"></i>
+                <div class="tool-name">Hitos Históricos</div>
+            </a>
+            <a href="guided.html" class="tool-card">
+                <i class="fa-solid fa-map-location-dot tool-icon"></i>
+                <div class="tool-name">Notas Guiadas</div>
+            </a>
+            <a href="tracker.html" class="tool-card">
+                <i class="fa-solid fa-people-arrows tool-icon"></i>
+                <div class="tool-name">Seguimiento Personas</div>
+            </a>
+            <a href="ritmo.html" class="tool-card">
+                <i class="fa-solid fa-calendar-days tool-icon"></i>
+                <div class="tool-name">Calendario Ciclo</div>
+            </a>
+            <a href="rutina.html" class="tool-card">
+                <i class="fa-solid fa-shield-halved tool-icon"></i>
+                <div class="tool-name">RutinaQuest</div>
+            </a>
+            <a href="guia-tv.html" class="tool-card">
+                <i class="fa-solid fa-tv tool-icon"></i>
+                <div class="tool-name">Guía TV</div>
+            </a>
+        </div>
+
+        <footer
+            style="margin-top: auto; padding-top: 32px; text-align: center; color: var(--text-muted); font-size: 0.8rem;">
+            <p>&copy; 2026 PocketTools. Todos los derechos reservados de ALV INC.</p>
+        </footer>
+    </div>
+
+    <!-- Dashboard Theme Script -->
+    <script>
+        const themeBtn = document.getElementById('theme-toggle');
+
+        function loadTheme() {
+            const saved = localStorage.getItem('pt_theme') || 'dark';
+            applyTheme(saved);
+        }
+
+        function toggleTheme() {
+            const list = ['dark', 'light', 'matrix', 'kids', 'cyberpunk', 'nordic', 'forest'];
+            let current = localStorage.getItem('pt_theme') || 'dark';
+            let idx = list.indexOf(current);
+            if (idx === -1) idx = 0;
+            const next = list[(idx + 1) % list.length];
+            localStorage.setItem('pt_theme', next);
+            applyTheme(next);
+        }
+
+        function applyTheme(theme) {
+            if (theme === 'dark') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.setAttribute('data-theme', theme);
+            updateThemeIcon(theme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = themeBtn.querySelector('i');
+            icon.className = ''; icon.style.color = '';
+            switch (theme) {
+                case 'light': icon.className = 'fa-solid fa-sun'; icon.style.color = '#f59e0b'; break;
+                case 'matrix': icon.className = 'fa-solid fa-terminal'; icon.style.color = '#00ff41'; break;
+                case 'kids': icon.className = 'fa-solid fa-shapes'; icon.style.color = '#ef4444'; break;
+                case 'cyberpunk': icon.className = 'fa-solid fa-robot'; icon.style.color = '#00ffff'; break;
+                case 'nordic': icon.className = 'fa-regular fa-snowflake'; icon.style.color = '#88c0d0'; break;
+                case 'forest': icon.className = 'fa-solid fa-tree'; icon.style.color = '#95d5b2'; break;
+                default: icon.className = 'fa-solid fa-moon'; break;
+            }
+        }
+
+        themeBtn.addEventListener('click', toggleTheme);
+        loadTheme();
+
+        // === Per-card theme tinting ===
+        const themeColors = {
+            dark: { primary: '#3b82f6', border: null },
+            light: { primary: '#ec4899', border: '#ec4899' },
+            matrix: { primary: '#00ff41', border: '#003300' },
+            kids: { primary: '#f59e0b', border: '#fcd34d' },
+            cyberpunk: { primary: '#00ffff', border: '#00ffff' },
+            nordic: { primary: '#88c0d0', border: '#4c566a' },
+            forest: { primary: '#95d5b2', border: '#3d5a40' }
+        };
+
+        function applyCardThemes() {
+            const saved = JSON.parse(localStorage.getItem('pt_tool_themes') || '{}');
+            document.querySelectorAll('.tool-card').forEach(card => {
+                const href = card.getAttribute('href');
+                if (!href) return;
+                const toolId = href.replace('.html', '');
+                const theme = saved[toolId];
+                if (!theme || theme === 'dark') return;
+
+                const colors = themeColors[theme];
+                if (!colors) return;
+
+                if (colors.border) {
+                    card.style.borderColor = colors.border;
+                }
+                const icon = card.querySelector('.tool-icon');
+                if (icon && colors.primary) {
+                    icon.style.color = colors.primary;
+                }
+            });
+        }
+
+        applyCardThemes();
+
+        // === Auth indicator ===
+        (function updateAuthLabel() {
+            const label = document.getElementById('auth-label');
+            if (!label) return;
+            fetch('/api/auth/me', { credentials: 'same-origin' })
+                .then((r) => r.ok ? r.json() : null)
+                .then((data) => {
+                    if (data && data.user) {
+                        label.textContent = data.user.displayName || data.user.email.split('@')[0] || 'Cuenta';
+                    } else {
+                        label.textContent = 'Entrar';
+                    }
+                })
+                .catch(() => { label.textContent = 'Entrar'; });
+        })();
+    </script>
+    <script src="storage.js"></script>
+    <!--Todos los derechos revisar-->
+</body>
+
+</html>

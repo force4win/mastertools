@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PocketTools | Calendario Ciclo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* === Date Panel === */
+        .date-panel {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .date-panel .input-group {
+            flex: 1;
+            min-width: 180px;
+            margin: 0;
+        }
+
+        .btn-apply {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            height: fit-content;
+        }
+
+        .btn-apply:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-today {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            height: fit-content;
+        }
+
+        .btn-today:hover {
+            color: var(--text-color);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        /* === Legend === */
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+        }
+
+        /* === Calendar === */
+
+        .month-view {
+            margin-bottom: 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 16px;
+            overflow: hidden;
+        }
+
+        .month-header {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: capitalize;
+            margin-bottom: 12px;
+            color: var(--text-color);
+        }
+
+        .days-of-week {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 6px;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+
+        .calendar-day {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            padding: 8px 2px;
+            min-height: 42px;
+            transition: background 0.15s;
+            background: linear-gradient(to bottom,
+                    var(--top-color, transparent) 0% 50%,
+                    var(--bottom-color, transparent) 50% 100%);
+        }
+
+        .calendar-day.is-empty {
+            background: transparent;
+        }
+
+        .calendar-day.is-today {
+            box-shadow: 0 0 0 2px var(--primary-color) inset;
+            font-weight: 700;
+        }
+
+        /* === Cycle Phases === */
+        .cycle-phase-1 {
+            --top-color: rgba(239, 68, 68, 0.25);
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        .cycle-phase-2 {
+            --top-color: rgba(34, 197, 94, 0.2);
+            color: #4ade80;
+            font-weight: 600;
+        }
+
+        .cycle-phase-3 {
+            --top-color: rgba(250, 204, 21, 0.2);
+            color: #facc15;
+            font-weight: 600;
+        }
+
+        .cycle-phase-4 {
+            --top-color: rgba(96, 165, 250, 0.2);
+            color: #60a5fa;
+            font-weight: 600;
+        }
+
+        .split-radiant-green {
+            --bottom-color: rgba(57, 255, 20, 0.15);
+        }
+
+        .split-radiant-red {
+            --bottom-color: rgba(255, 0, 127, 0.2);
+        }
+
+        /* Light theme overrides */
+        [data-theme="light"] .cycle-phase-1 {
+            --top-color: rgba(239, 68, 68, 0.2);
+            color: #dc2626;
+        }
+
+        [data-theme="light"] .cycle-phase-2 {
+            --top-color: rgba(34, 197, 94, 0.2);
+            color: #16a34a;
+        }
+
+        [data-theme="light"] .cycle-phase-3 {
+            --top-color: rgba(250, 204, 21, 0.25);
+            color: #ca8a04;
+        }
+
+        [data-theme="light"] .cycle-phase-4 {
+            --top-color: rgba(96, 165, 250, 0.2);
+            color: #2563eb;
+        }
+
+        .cycle-day-number {
+            position: absolute;
+            bottom: 1px;
+            right: 3px;
+            font-size: 0.55rem;
+            font-weight: 700;
+            opacity: 0.6;
+        }
+
+        .fertility-emoji {
+            position: absolute;
+            bottom: 1px;
+            left: 3px;
+            font-size: 90%;
+            line-height: 1;
+        }
+
+        /* Empty / No Cycle Info */
+        .no-cycle-info {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 12px;
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .app-container {
+                padding: 12px;
+            }
+
+            .month-view {
+                padding: 10px;
+                border-radius: 12px;
+            }
+
+            .calendar-grid {
+                gap: 2px;
+            }
+
+            .date-panel {
+                padding: 12px;
+                gap: 8px;
+                margin-bottom: 12px;
+            }
+
+            .legend {
+                gap: 6px;
+                padding: 8px;
+                margin-bottom: 12px;
+            }
+
+            .legend-item {
+                font-size: 0.65rem;
+            }
+
+            .calendar-day {
+                font-size: 0.9rem;
+                min-height: 40px;
+                padding: 4px 1px;
+            }
+
+            .month-header {
+                font-size: 1.1rem;
+                margin-bottom: 8px;
+            }
+
+            .days-of-week {
+                font-size: 0.7rem;
+                padding-bottom: 6px;
+                margin-bottom: 4px;
+            }
+        }
+
+        /* === History Panel === */
+        .history-toggle-btn {
+            width: 100%;
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-color);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .history-toggle-btn:hover {
+            background: rgba(255,255,255,0.08);
+            border-color: var(--primary-color);
+        }
+
+        .history-toggle-btn .toggle-icon {
+            transition: transform 0.3s ease;
+            font-size: 0.8rem;
+        }
+
+        .history-toggle-btn.open .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        .history-panel {
+            background: var(--surface-color);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 16px;
+            max-height: 0;
+            opacity: 0;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s ease, margin 0.3s ease;
+        }
+
+        .history-panel.open {
+            max-height: 600px;
+            opacity: 1;
+            overflow-y: auto;
+        }
+
+        .history-panel-inner {
+            padding: 14px;
+        }
+
+        .history-empty {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 24px 16px;
+            font-size: 0.85rem;
+        }
+
+        .history-empty i {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 8px;
+            opacity: 0.5;
+        }
+
+        .history-entry {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .history-entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .history-entry:hover {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .history-entry.active-entry {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 1px var(--primary-color) inset;
+        }
+
+        .history-entry-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .history-entry.active-entry .history-entry-icon {
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        .history-entry-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .history-entry-date {
+            font-weight: 700;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        .history-entry-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .history-entry-badge {
+            font-size: 0.62rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 20px;
+            background: var(--primary-color);
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .history-entry-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .history-action-btn {
+            background: none;
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            transition: all 0.2s;
+        }
+
+        .history-action-btn:hover {
+            background: rgba(255,255,255,0.08);
+            color: var(--text-color);
+            border-color: rgba(255,255,255,0.1);
+        }
+
+        .history-action-btn.btn-delete:hover {
+            color: #f87171;
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.2);
+        }
+
+        .history-action-btn.btn-use:hover {
+            color: #60a5fa;
+            background: rgba(96, 165, 250, 0.1);
+            border-color: rgba(96, 165, 250, 0.2);
+        }
+
+        /* === Edit Modal === */
+        .edit-modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .edit-modal-overlay.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .edit-modal {
+            background: var(--surface-color, #1e293b);
+            border: 1px solid var(--surface-border);
+            border-radius: 16px;
+            padding: 24px;
+            width: 100%;
+            max-width: 360px;
+            transform: scale(0.9) translateY(10px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .edit-modal-overlay.open .edit-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .edit-modal h3 {
+            margin: 0 0 16px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-modal .input-group {
+            margin-bottom: 16px;
+        }
+
+        .edit-modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .edit-modal-actions button {
+            padding: 10px 18px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-modal-cancel {
+            background: rgba(255,255,255,0.08);
+            color: var(--text-muted);
+            border: 1px solid var(--surface-border) !important;
+        }
+
+        .btn-modal-cancel:hover {
+            background: rgba(255,255,255,0.12);
+            color: var(--text-color);
+        }
+
+        .btn-modal-save {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-modal-save:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-container tool-view active">
+        <div class="tool-header">
+            <a href="index.html" class="back-btn" aria-label="Volver">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <h2 class="tool-title" style="flex:1;">Calendario Ciclo</h2>
+            <button id="theme-toggle" class="secondary-btn" aria-label="Cambiar Tema"
+                style="padding: 8px; border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+
+        <div id="tool-content">
+
+            <!-- Date Panel -->
+            <div class="date-panel">
+                <div class="input-group">
+                    <label><i class="fa-solid fa-calendar-check"></i> Inicio del Ciclo</label>
+                    <input type="date" id="inputCycleDate" class="glass-input">
+                </div>
+                <button class="btn-apply" onclick="applyCycleDate()">
+                    <i class="fa-solid fa-check"></i> Aplicar
+                </button>
+                <button class="btn-today" onclick="goToToday()">
+                    <i class="fa-solid fa-crosshairs"></i> Hoy
+                </button>
+            </div>
+
+            <!-- Legend -->
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: rgba(239, 68, 68, 0.5);"></div>
+                    Menstruación (1-7)
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: rgba(34, 197, 94, 0.4);"></div>
+                    Folicular (8-11)
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: rgba(250, 204, 21, 0.4);"></div>
+                    Ovulación (12-18)
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: rgba(96, 165, 250, 0.4);"></div>
+                    Lútea (19-28)
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot"
+                        style="background: linear-gradient(to bottom, transparent 50%, rgba(255,0,127,0.3) 50%);">
+                    </div>
+                    🛡️ Fértil
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot"
+                        style="background: linear-gradient(to bottom, transparent 50%, rgba(57,255,20,0.3) 50%);">
+                    </div>
+                    😌 Seguro
+                </div>
+            </div>
+
+            <div id="noCycleInfo" class="no-cycle-info" style="display:none;">
+                <i class="fa-solid fa-info-circle"></i> Selecciona una fecha de inicio para ver las fases del ciclo.
+            </div>
+
+            <!-- History Toggle -->
+            <button class="history-toggle-btn" id="historyToggleBtn" onclick="toggleHistory()">
+                <span><i class="fa-solid fa-clock-rotate-left"></i> Registro de Ciclos</span>
+                <span class="toggle-icon"><i class="fa-solid fa-chevron-down"></i></span>
+            </button>
+
+            <!-- History Panel -->
+            <div class="history-panel" id="historyPanel">
+                <div class="history-panel-inner" id="historyPanelInner">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+
+            <!-- Calendar -->
+            <div id="calendarContainer"></div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="edit-modal-overlay" id="editModalOverlay" onclick="closeEditModal(event)">
+        <div class="edit-modal" onclick="event.stopPropagation()">
+            <h3><i class="fa-solid fa-pen-to-square"></i> Editar Registro</h3>
+            <div class="input-group">
+                <label><i class="fa-solid fa-calendar-check"></i> Fecha de Inicio del Ciclo</label>
+                <input type="date" id="editModalDate" class="glass-input">
+            </div>
+            <div class="edit-modal-actions">
+                <button class="btn-modal-cancel" onclick="closeEditModal()">Cancelar</button>
+                <button class="btn-modal-save" onclick="saveEdit()"><i class="fa-solid fa-check"></i> Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Day.js CDN -->
+    <script src="https://unpkg.com/dayjs@1.11.10/dayjs.min.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.10/plugin/utc.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.10/plugin/weekday.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.10/plugin/localeData.js"></script>
+    <script src="https://unpkg.com/dayjs@1.11.10/locale/es.js"></script>
+    <script src="storage.js"></script>
+
+    <script>
+        // === Day.js Setup ===
+        dayjs.extend(dayjs_plugin_utc);
+        dayjs.extend(dayjs_plugin_weekday);
+        dayjs.extend(dayjs_plugin_localeData);
+        dayjs.locale('es');
+
+        // === Theme System ===
+        const TOOL_ID = 'ritmo';
+        const themeBtn = document.getElementById('theme-toggle');
+
+        function loadTheme() {
+            const saved = JSON.parse(localStorage.getItem('pt_tool_themes') || '{}');
+            applyTheme(saved[TOOL_ID] || 'dark');
+        }
+
+        function toggleTheme() {
+            const list = ['dark', 'light', 'matrix', 'kids', 'cyberpunk', 'nordic', 'forest'];
+            const saved = JSON.parse(localStorage.getItem('pt_tool_themes') || '{}');
+            let current = saved[TOOL_ID] || 'dark';
+            let idx = list.indexOf(current);
+            if (idx === -1) idx = 0;
+            const next = list[(idx + 1) % list.length];
+            saved[TOOL_ID] = next;
+            localStorage.setItem('pt_tool_themes', JSON.stringify(saved));
+            applyTheme(next);
+        }
+
+        function applyTheme(theme) {
+            if (theme === 'dark') document.documentElement.removeAttribute('data-theme');
+            else document.documentElement.setAttribute('data-theme', theme);
+            updateThemeIcon(theme);
+        }
+
+        function updateThemeIcon(theme) {
+            const icon = themeBtn.querySelector('i');
+            icon.className = ''; icon.style.color = '';
+            switch (theme) {
+                case 'light': icon.className = 'fa-solid fa-sun'; icon.style.color = '#f59e0b'; break;
+                case 'matrix': icon.className = 'fa-solid fa-terminal'; icon.style.color = '#00ff41'; break;
+                case 'kids': icon.className = 'fa-solid fa-shapes'; icon.style.color = '#ef4444'; break;
+                case 'cyberpunk': icon.className = 'fa-solid fa-robot'; icon.style.color = '#00ffff'; break;
+                case 'nordic': icon.className = 'fa-regular fa-snowflake'; icon.style.color = '#88c0d0'; break;
+                case 'forest': icon.className = 'fa-solid fa-tree'; icon.style.color = '#95d5b2'; break;
+                default: icon.className = 'fa-solid fa-moon'; break;
+            }
+        }
+
+        themeBtn.addEventListener('click', toggleTheme);
+
+        // === Calendar State ===
+        const calendarContainer = document.getElementById('calendarContainer');
+        let selectedDate = null; // Active cycle start date
+
+        // === History System ===
+        const HISTORY_KEY = 'pt_ritmo_history';
+
+        function loadHistory() {
+            return JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+        }
+
+        function saveHistory(history) {
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+        }
+
+        function addToHistory(dateStr) {
+            const history = loadHistory();
+            // Avoid exact duplicate dates
+            const exists = history.find(e => e.date === dateStr);
+            if (exists) {
+                // Move it to front (update timestamp)
+                exists.registeredAt = new Date().toISOString();
+            } else {
+                history.push({
+                    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                    date: dateStr,
+                    registeredAt: new Date().toISOString()
+                });
+            }
+            // Sort: most recent cycle date first
+            history.sort((a, b) => b.date.localeCompare(a.date));
+            saveHistory(history);
+            return history;
+        }
+
+        function deleteFromHistory(entryId) {
+            let history = loadHistory();
+            history = history.filter(e => e.id !== entryId);
+            saveHistory(history);
+            return history;
+        }
+
+        function updateHistoryEntry(entryId, newDateStr) {
+            const history = loadHistory();
+            const entry = history.find(e => e.id === entryId);
+            if (entry) {
+                entry.date = newDateStr;
+                entry.registeredAt = new Date().toISOString();
+            }
+            history.sort((a, b) => b.date.localeCompare(a.date));
+            saveHistory(history);
+            return history;
+        }
+
+        function getActiveDate(history) {
+            if (!history || history.length === 0) return null;
+            // The most recent cycle date (first entry after sort)
+            return history[0].date;
+        }
+
+        // === History UI ===
+        function toggleHistory() {
+            const panel = document.getElementById('historyPanel');
+            const btn = document.getElementById('historyToggleBtn');
+            const isOpen = panel.classList.toggle('open');
+            btn.classList.toggle('open', isOpen);
+        }
+
+        function renderHistory() {
+            const inner = document.getElementById('historyPanelInner');
+            const history = loadHistory();
+            const activeDate = getActiveDate(history);
+            const toggleBtn = document.getElementById('historyToggleBtn');
+
+            // Update badge count in toggle button
+            const countText = history.length > 0 ? ` (${history.length})` : '';
+            toggleBtn.querySelector('span:first-child').innerHTML =
+                `<i class="fa-solid fa-clock-rotate-left"></i> Registro de Ciclos${countText}`;
+
+            if (history.length === 0) {
+                inner.innerHTML = `
+                    <div class="history-empty">
+                        <i class="fa-regular fa-calendar-xmark"></i>
+                        Aún no hay ciclos registrados.<br>
+                        Selecciona una fecha arriba y presiona <strong>Aplicar</strong>.
+                    </div>`;
+                return;
+            }
+
+            inner.innerHTML = history.map(entry => {
+                const isActive = entry.date === activeDate;
+                const cycleDateFormatted = dayjs(entry.date).format('D [de] MMMM [de] YYYY');
+                const registeredFormatted = dayjs(entry.registeredAt).format('DD/MM/YYYY HH:mm');
+                const safeId = ptEsc(entry.id);
+                const safeDate = ptEsc(entry.date);
+
+                // Calculate cycle length from previous entry if available
+                const idx = history.indexOf(entry);
+                let cycleLengthInfo = '';
+                if (idx < history.length - 1) {
+                    const prevEntry = history[idx + 1];
+                    const diff = dayjs(entry.date).diff(dayjs(prevEntry.date), 'day');
+                    cycleLengthInfo = `· Ciclo de ${diff} días`;
+                }
+
+                return `
+                    <div class="history-entry ${isActive ? 'active-entry' : ''}">
+                        <div class="history-entry-icon">
+                            ${isActive ? '<i class="fa-solid fa-play"></i>' : '🩸'}
+                        </div>
+                        <div class="history-entry-info">
+                            <div class="history-entry-date">${ptEsc(cycleDateFormatted)}</div>
+                            <div class="history-entry-meta">
+                                Registrado: ${ptEsc(registeredFormatted)} ${cycleLengthInfo}
+                            </div>
+                        </div>
+                        ${isActive ? '<span class="history-entry-badge">Activo</span>' : ''}
+                        <div class="history-entry-actions">
+                            ${!isActive ? `<button class="history-action-btn btn-use" title="Usar como ciclo activo" onclick="useEntry('${safeId}')"><i class="fa-solid fa-play"></i></button>` : ''}
+                            <button class="history-action-btn" title="Editar fecha" onclick="openEditModal('${safeId}', '${safeDate}')"><i class="fa-solid fa-pen"></i></button>
+                            <button class="history-action-btn btn-delete" title="Eliminar" onclick="deleteEntry('${safeId}')"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        function useEntry(entryId) {
+            const history = loadHistory();
+            const entry = history.find(e => e.id === entryId);
+            if (!entry) return;
+
+            // Move this entry's date to the top by making it the most recent
+            // We do this by updating its date to itself (it re-sorts)
+            // Actually just set selectedDate and update the input
+            selectedDate = dayjs(entry.date);
+            document.getElementById('inputCycleDate').value = entry.date;
+            localStorage.setItem('pt_ritmo_date', entry.date);
+            rebuildCalendar();
+        }
+
+        function deleteEntry(entryId) {
+            if (!confirm('¿Eliminar este registro del historial?')) return;
+            const history = deleteFromHistory(entryId);
+            // If we deleted the active entry, use the next one
+            const newActive = getActiveDate(history);
+            if (newActive) {
+                selectedDate = dayjs(newActive);
+                document.getElementById('inputCycleDate').value = newActive;
+                localStorage.setItem('pt_ritmo_date', newActive);
+            } else {
+                selectedDate = null;
+                document.getElementById('inputCycleDate').value = '';
+                localStorage.removeItem('pt_ritmo_date');
+            }
+            rebuildCalendar();
+        }
+
+        // === Edit Modal ===
+        let editingEntryId = null;
+
+        function openEditModal(entryId, currentDate) {
+            editingEntryId = entryId;
+            document.getElementById('editModalDate').value = currentDate;
+            document.getElementById('editModalOverlay').classList.add('open');
+        }
+
+        function closeEditModal(event) {
+            if (event && event.target !== document.getElementById('editModalOverlay')) return;
+            document.getElementById('editModalOverlay').classList.remove('open');
+            editingEntryId = null;
+        }
+
+        function saveEdit() {
+            const newDate = document.getElementById('editModalDate').value;
+            if (!newDate) {
+                alert('Selecciona una fecha válida.');
+                return;
+            }
+            if (!editingEntryId) return;
+
+            const history = updateHistoryEntry(editingEntryId, newDate);
+            const activeDate = getActiveDate(history);
+            if (activeDate) {
+                selectedDate = dayjs(activeDate);
+                document.getElementById('inputCycleDate').value = activeDate;
+                localStorage.setItem('pt_ritmo_date', activeDate);
+            }
+
+            document.getElementById('editModalOverlay').classList.remove('open');
+            editingEntryId = null;
+            rebuildCalendar();
+        }
+
+        // === Calendar Rendering ===
+        function createMonthElement(date) {
+            const monthView = document.createElement('div');
+            monthView.className = 'month-view';
+            monthView.id = `month-${date.format('YYYY-MM')}`;
+
+            const monthStart = date.startOf('month');
+            const monthEnd = date.endOf('month');
+            const today = dayjs().startOf('day');
+
+            // Header
+            const header = document.createElement('div');
+            header.className = 'month-header';
+            header.textContent = date.format('MMMM YYYY');
+            monthView.appendChild(header);
+
+            // Days of week
+            const dowContainer = document.createElement('div');
+            dowContainer.className = 'days-of-week';
+            const weekdays = dayjs.weekdaysShort(true);
+            weekdays.forEach(d => {
+                const el = document.createElement('div');
+                el.textContent = d;
+                dowContainer.appendChild(el);
+            });
+            monthView.appendChild(dowContainer);
+
+            // Calendar grid
+            const grid = document.createElement('div');
+            grid.className = 'calendar-grid';
+
+            // Empty cells for start of month
+            const startDow = monthStart.weekday();
+            for (let i = 0; i < startDow; i++) {
+                const empty = document.createElement('div');
+                empty.className = 'calendar-day is-empty';
+                grid.appendChild(empty);
+            }
+
+            // Days
+            for (let i = 1; i <= monthEnd.date(); i++) {
+                const day = monthStart.date(i);
+                const dayEl = document.createElement('div');
+                dayEl.className = 'calendar-day';
+
+                if (day.isSame(today, 'day')) {
+                    dayEl.classList.add('is-today');
+                    dayEl.id = 'today-cell';
+                }
+
+                let content = `${i}`;
+
+                if (selectedDate) {
+                    const diffDays = day.diff(selectedDate, 'day');
+
+                    // Single cycle: only days 1-28 from start date
+                    if (diffDays >= 0 && diffDays < 28) {
+                        const cycleDay = diffDays + 1;
+
+                        // Phase classes
+                        if (cycleDay >= 1 && cycleDay <= 7) dayEl.classList.add('cycle-phase-1');
+                        else if (cycleDay >= 8 && cycleDay <= 11) dayEl.classList.add('cycle-phase-2');
+                        else if (cycleDay >= 12 && cycleDay <= 18) dayEl.classList.add('cycle-phase-3');
+                        else if (cycleDay >= 19 && cycleDay <= 28) dayEl.classList.add('cycle-phase-4');
+
+                        // Fertility indicator (bottom half) + emoji
+                        let fertilityEmoji = '';
+                        if (cycleDay >= 1 && cycleDay <= 7) {
+                            dayEl.classList.add('split-radiant-green');
+                            fertilityEmoji = '😌';
+                        } else if (cycleDay >= 8 && cycleDay <= 19) {
+                            dayEl.classList.add('split-radiant-red');
+                            fertilityEmoji = '🛡️';
+                        } else if (cycleDay >= 20 && cycleDay <= 28) {
+                            dayEl.classList.add('split-radiant-green');
+                            fertilityEmoji = '😌';
+                        }
+
+                        content = `${i}<span class="fertility-emoji">${fertilityEmoji}</span><span class="cycle-day-number">${cycleDay}</span>`;
+                    }
+                }
+
+                dayEl.innerHTML = content;
+                grid.appendChild(dayEl);
+            }
+
+            monthView.appendChild(grid);
+            return monthView;
+        }
+
+        function renderMonths(startDate, count = 3) {
+            let current = startDate.clone().startOf('month');
+            for (let i = 0; i < count; i++) {
+                calendarContainer.appendChild(createMonthElement(current));
+                current = current.add(1, 'month');
+            }
+        }
+
+        // === Actions ===
+        function applyCycleDate() {
+            const val = document.getElementById('inputCycleDate').value;
+            if (!val) {
+                alert('Selecciona una fecha de inicio del ciclo.');
+                return;
+            }
+            selectedDate = dayjs(val);
+            localStorage.setItem('pt_ritmo_date', val);
+
+            // Add to history
+            addToHistory(val);
+
+            rebuildCalendar();
+        }
+
+        function goToToday() {
+            const todayCell = document.getElementById('today-cell');
+            if (todayCell) {
+                todayCell.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function rebuildCalendar() {
+            calendarContainer.innerHTML = '';
+
+            // Show/hide info message
+            document.getElementById('noCycleInfo').style.display = selectedDate ? 'none' : 'block';
+
+            // Render history
+            renderHistory();
+
+            // Render 1 month before + today's month + 1 month after = 3 months
+            const today = dayjs();
+            const startMonth = today.subtract(1, 'month');
+            renderMonths(startMonth, 3);
+
+            // Scroll to today centered
+            setTimeout(() => {
+                const todayCell = document.getElementById('today-cell');
+                if (todayCell) {
+                    todayCell.scrollIntoView({ behavior: 'auto', block: 'center' });
+                }
+            }, 100);
+        }
+
+        // === Init ===
+        function init() {
+            // Migrate legacy single-date to history if needed
+            const legacyDate = localStorage.getItem('pt_ritmo_date');
+            const history = loadHistory();
+
+            if (legacyDate && history.length === 0) {
+                // Migrate the old single date into history
+                addToHistory(legacyDate);
+            }
+
+            // Load active date from history (most recent)
+            const currentHistory = loadHistory();
+            const activeDate = getActiveDate(currentHistory);
+
+            if (activeDate) {
+                selectedDate = dayjs(activeDate);
+                document.getElementById('inputCycleDate').value = activeDate;
+                localStorage.setItem('pt_ritmo_date', activeDate);
+            }
+
+            rebuildCalendar();
+        }
+
+        PTStore.ready.then(() => {
+            loadTheme();
+            init();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,21 @@
+FROM node:20-slim
+
+WORKDIR /app
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends python3 make g++ \
+  && rm -rf /var/lib/apt/lists/*
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY server ./server
+COPY docs ./docs
+
+ENV NODE_ENV=production
+ENV DATABASE_PATH=/data/pockettools.db
+ENV TRUST_PROXY=1
+
+EXPOSE 3000
+
+CMD ["node", "server/index.js"]
