@@ -1,5 +1,8 @@
 # Deploy en Railway — PocketTools
 
+> **¿Prefieres solo el panel web (sin CLI)?** Usa la guía **[deploy-ui.md](./deploy-ui.md)** —
+> paso a paso con la interfaz visual de Railway, valores listos para copiar y pegar.
+
 Guía paso a paso para publicar PocketTools en [Railway](https://railway.app) con **SQLite persistente** (Volume).
 
 ---
@@ -79,18 +82,26 @@ En el servicio → **Variables**:
 |----------|-------|------|
 | `NODE_ENV` | `production` | Activa cookies Secure, HSTS, etc. |
 | `DATABASE_PATH` | `/data/pockettools.db` | **Dentro** del mount del Volume |
-| `SESSION_SECRET` | *(ver abajo)* | Secreto aleatorio fuerte |
 | `TRUST_PROXY` | `1` | Railway actúa como proxy |
+| `BACKUP_TOKEN` | *(ver abajo)* | Token para backups con `curl` (POST) |
 
-### Generar `SESSION_SECRET`
+> `SESSION_SECRET` no se usa en el código actual. `PORT` lo inyecta Railway automáticamente; no hace falta fijarlo.
+
+### Generar `BACKUP_TOKEN`
 
 ```bash
-node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
 ```
 
-Pega el resultado como variable **segura** (Railway → Variable → *Secret* / *Add Variable*).
+Pega el resultado como variable en Railway. Se usa así:
 
-> `PORT` lo inyecta Railway automáticamente; no hace falta fijarlo.
+```bash
+curl -X POST "https://TU-PROYECTO.up.railway.app/api/admin/backup" \
+  -H "Authorization: Bearer TU_BACKUP_TOKEN" \
+  -o pockettools-backup.db
+```
+
+Ver detalles en **[deploy-ui.md](./deploy-ui.md)** §10.
 
 ---
 
@@ -184,13 +195,21 @@ DB: /data/pockettools.db
 3. **Descargar backup de la BD** → guarda el `.db` completo.
 4. **Restaurar base de datos** → sube un `.db` previo (la actual se copia como `.db.bak-*`).
 
-Endpoints (solo admin):
+Endpoints (solo admin o `BACKUP_TOKEN`):
 
-| Método | Ruta | Descripción |
-|--------|------|-------------|
-| `GET` | `/api/admin/backup` | Descarga `pockettools-backup-*.db` |
-| `POST` | `/api/admin/restore` | Body binario `.db` (o JSON `{dataBase64}`) |
-| `GET` | `/api/admin/info` | Ruta y tamaño de la BD |
+| Método | Ruta | Auth | Descripción |
+|--------|------|------|-------------|
+| `GET` / `POST` | `/api/admin/backup` | Cookie admin o `Authorization: Bearer <BACKUP_TOKEN>` | Descarga `pockettools-backup-*.db` |
+| `POST` | `/api/admin/restore` | Cookie admin | Body binario `.db` (o JSON `{dataBase64}`) |
+| `GET` | `/api/admin/info` | Cookie admin | Ruta y tamaño de la BD |
+
+Backup on-demand con curl:
+
+```bash
+curl -X POST "https://TU-PROYECTO.up.railway.app/api/admin/backup" \
+  -H "Authorization: Bearer TU_BACKUP_TOKEN" \
+  -o pockettools-backup.db
+```
 
 ### B) Export por usuario
 
@@ -227,7 +246,7 @@ Railway redespliega solo al llegar commits a la rama conectada (`main`).
 - [ ] Repo en GitHub con `Dockerfile` y `railway.toml`
 - [ ] Servicio creado desde el repo
 - [ ] Volume montado en **`/data`**
-- [ ] Variables: `NODE_ENV`, `DATABASE_PATH`, `SESSION_SECRET`, `TRUST_PROXY`
+- [ ] Variables: `NODE_ENV`, `DATABASE_PATH`, `TRUST_PROXY`, `BACKUP_TOKEN`
 - [ ] `GET /health` → `{"ok":true,"db":"up"}`
 - [ ] Registro + login funcionan
 - [ ] Dos usuarios no ven los datos del otro

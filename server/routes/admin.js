@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import express from 'express';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -10,8 +11,6 @@ import { requireAdmin } from '../middleware/requireAuth.js';
 
 const router = Router();
 
-router.use(requireAdmin);
-
 const SQLITE_MAGIC = 'SQLite format 3';
 
 function backupFilename() {
@@ -19,8 +18,34 @@ function backupFilename() {
   return `pockettools-backup-${stamp}.db`;
 }
 
-/** GET /api/admin/backup — descarga un .db consistente de toda la base. */
-router.get('/backup', async (req, res) => {
+function safeEqual(a, b) {
+  const ba = Buffer.from(String(a));
+  const bb = Buffer.from(String(b));
+  if (ba.length !== bb.length || ba.length === 0) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
+function extractBackupToken(req) {
+  const auth = req.get('authorization') || '';
+  const match = auth.match(/^Bearer\s+(.+)$/i);
+  if (match) return match[1].trim();
+  const header = req.get('x-backup-token');
+  return header ? header.trim() : null;
+}
+
+/** Acepta sesión admin (cookie) o token `BACKUP_TOKEN` (Bearer / X-Backup-Token). */
+function requireAdminOrBackupToken(req, res, next) {
+  const expected = process.env.BACKUP_TOKEN;
+  const provided = extractBackupToken(req);
+  if (expected && provided && safeEqual(provided, expected)) {
+    req.user = { id: 'backup-token', email: 'backup-token', isAdmin: true };
+    return next();
+  }
+  return requireAdmin(req, res, next);
+}
+
+/** Descarga un .db consistente de toda la base (GET y POST). */
+async function downloadBackup(_req, res) {
   try {
     const dest = path.join(os.tmpdir(), `pt-backup-${Date.now()}.db`);
     await backupTo(dest);
@@ -40,7 +65,19 @@ router.get('/backup', async (req, res) => {
   } catch (err) {
     res.status(500).json({ error: 'No se pudo generar el backup', detail: String(err.message || err) });
   }
-});
+}
+
+/**
+ * POST /api/admin/backup — descarga on-demand (pensado para curl).
+ * Auth: Authorization: Bearer <BACKUP_TOKEN>  |  X-Backup-Token: <BACKUP_TOKEN>
+ *   o sesión de admin (cookie).
+ */
+router.post('/backup', requireAdminOrBackupToken, downloadBackup);
+
+/** GET /api/admin/backup — descarga un .db consistente de toda la base. */
+router.get('/backup', requireAdminOrBackupToken, downloadBackup);
+
+router.use(requireAdmin);
 
 /**
  * POST /api/admin/restore

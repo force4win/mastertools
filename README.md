@@ -36,6 +36,7 @@ Sin cuenta todo funciona en tu navegador (`localStorage`). Si te registras, los 
 pockettools/
 ├── README.md              # este documento
 ├── deploy.md              # guía detallada Railway
+├── deploy-ui.md           # guía Railway solo con interfaz visual (sin CLI)
 ├── PLAN_MIGRACION.md      # plan de migración original
 ├── package.json
 ├── Dockerfile
@@ -73,7 +74,8 @@ pockettools/
 
 ```bash
 cp .env.example .env
-# Edita SESSION_SECRET con un valor aleatorio largo
+# Edita BACKUP_TOKEN con un valor aleatorio largo
+# (opcional para desarrollo local; necesario si vas a probar el backup con curl)
 
 npm install
 npm run dev
@@ -95,7 +97,8 @@ Abre [http://localhost:3000](http://localhost:3000).
 |----------|---------------|-------------|
 | `PORT` | `3000` | Puerto HTTP |
 | `DATABASE_PATH` | `./data/pockettools.db` | Ruta del archivo SQLite |
-| `SESSION_SECRET` | *(aleatorio ≥ 32 bytes)* | Secreto de sesión |
+| `BACKUP_TOKEN` | *(aleatorio ≥ 32 bytes)* | Token para descargar backups con `curl` |
+| `SESSION_SECRET` | *(opcional)* | No se usa en el código actual |
 | `NODE_ENV` | `development` | `production` en Railway |
 | `TRUST_PROXY` | `0` | `1` detrás de proxy (Railway) |
 
@@ -117,11 +120,78 @@ Base: `/api`
 | `PUT` | `/data` | sí | Bulk upsert |
 | `DELETE` | `/data/:key` | sí | Borra una clave |
 | `GET` | `/health` | — | `{ ok, db }` (healthcheck) |
-| `GET` | `/api/admin/backup` | admin | Descarga SQLite completo |
-| `POST` | `/api/admin/restore` | admin | Restaura desde `.db` |
-| `GET` | `/api/admin/info` | admin | Ruta/tamaño de la BD |
+| `GET` / `POST` | `/admin/backup` | admin o `BACKUP_TOKEN` | Descarga SQLite completo (`.db`) |
+| `POST` | `/admin/restore` | admin | Restaura desde `.db` |
+| `GET` | `/admin/info` | admin | Ruta/tamaño de la BD |
+| `GET` | `/admin/users` | admin | Lista de usuarios |
+| `POST` | `/admin/users/:id/password` | admin | Reset de contraseña de un usuario |
 
 La whitelist de claves está en `server/routes/data.js`.
+
+---
+
+## Backup con `curl` (on-demand)
+
+El endpoint `POST /api/admin/backup` genera un `.db` consistente de **toda** la base
+(SQLite + WAL) y lo devuelve como descarga. Está pensado para scripts, cron o
+descargar la BD sin abrir el navegador.
+
+### 1. Configura el token
+
+Genera un token aleatorio:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
+
+Guárdalo en la variable de entorno `BACKUP_TOKEN` (en `.env` local o en Railway → Variables).
+
+### 2. Descarga el backup
+
+Sustituye `https://TU-SERVICIO.up.railway.app` por tu URL y `TU_TOKEN` por tu `BACKUP_TOKEN`:
+
+```bash
+curl -X POST "https://TU-SERVICIO.up.railway.app/api/admin/backup" \
+  -H "Authorization: Bearer TU_TOKEN" \
+  -o "pockettools-backup.db"
+```
+
+PowerShell (una sola línea):
+
+```powershell
+curl.exe -X POST "https://TU-SERVICIO.up.railway.app/api/admin/backup" -H "Authorization: Bearer TU_TOKEN" -o "pockettools-backup.db"
+```
+
+Con fecha en el nombre (bash):
+
+```bash
+curl -X POST "https://TU-SERVICIO.up.railway.app/api/admin/backup" \
+  -H "Authorization: Bearer TU_TOKEN" \
+  -o "pockettools-backup-$(date +%Y%m%d-%H%M).db"
+```
+
+También se acepta la cabecera `X-Backup-Token: TU_TOKEN`, y `GET` con el mismo token.
+
+### 3. Respuesta
+
+| Cabecera | Valor |
+|----------|-------|
+| `Content-Type` | `application/octet-stream` |
+| `Content-Disposition` | `attachment; filename="pockettools-backup-AAAA-MM-DD-HH-mm-ss.db"` |
+
+El archivo resultante es una base **SQLite** válida (`SQLite format 3`). Puedes
+restaurarlo desde **Mi cuenta → Administrador → Restaurar base de datos**.
+
+### Errores
+
+| Código | Causa | Solución |
+|--------|-------|----------|
+| `401` | Falta `BACKUP_TOKEN` o no coincide | Crear/ajustar la variable y el header |
+| `403` | Cookie de sesión sin permisos de admin | Enviar solo el Bearer token, sin cookies |
+| `500` | Error al generar el backup | Revisar logs del servidor |
+
+> **Seguridad:** trata `BACKUP_TOKEN` como un secreto (no lo subas al repo).
+> Cualquiera que lo tenga puede descargar **toda** la base de datos.
 
 ---
 
@@ -155,16 +225,20 @@ Se crea solo al arrancar el servidor (`ensureAdmin`) y queda guardada en SQLite.
 
 - **Cambiar contraseña** (cualquier usuario, incluido `root`) — `POST /api/auth/change-password`
 - **Administrador** (solo `is_admin`):
-  - **Descargar backup de la BD** (`GET /api/admin/backup`)
+  - **Descargar backup de la BD** (`GET`/`POST /api/admin/backup`)
   - **Restaurar base de datos** (`POST /api/admin/restore`)
 
 > En producción, entra como `root`/`root` y **cambia la contraseña** de inmediato (mínimo 8 caracteres).
+>
+> Para backups automáticos o por script, usa el endpoint con `BACKUP_TOKEN` — ver
+> **[Backup con curl](#backup-con-curl-on-demand)**.
 
 ---
 
 ## Producción
 
 Las instrucciones paso a paso para **Railway** (Volume, variables, healthcheck, backup) están en **[deploy.md](./deploy.md)**.
+Si quieres hacerlo **solo con la interfaz visual** (sin CLI de Railway), sigue **[deploy-ui.md](./deploy-ui.md)**.
 
 ---
 
